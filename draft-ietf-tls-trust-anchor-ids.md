@@ -333,7 +333,7 @@ A trust anchor ID pattern is represented as a byte string by concatenating the `
 
 * Infinity is encoded as a single byte, 0x80.
 
-* A non-negative integer is encoded as described in paragraph 8.19.2 of {{X690}}. That is, each value is encoded in variable-length, big-endian, base-128 encoding. Each base-128 digit is in the seven least significant bits of each byte. The most significant bit of each byte is unset for the final byte and set for all other bytes. Values are encoded in the fewest number of non-zero bytes needed.
+* A non-negative integer is encoded as described in paragraph 8.19.2 of {{X690}}. That is, each value is encoded in variable-length, big-endian, base-128 encoding. Each base-128 digit is in the seven least significant bits of each byte. The most significant bit of each byte is unset for the final byte and set for all other bytes. Integers are encoded in the fewest bytes possible, so the first byte of an integer is never 0x80. For example, 0 is encoded as 0x00 and 128 as 0x81 0x00.
 
 A trust anchor ID pattern can also be represented in text as follows:
 
