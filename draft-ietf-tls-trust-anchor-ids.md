@@ -295,11 +295,11 @@ id-pe-trustAnchorID OBJECT IDENTIFIER ::= {
 ext-trustAnchorID EXTENSION ::= {
     SYNTAX TrustAnchorID
     IDENTIFIED BY id-pe-trustAnchorID
-    CRITICALITY FALSE
+    CRITICALITY {FALSE}
 }
 ~~~
 
-Its value is the trust anchor ID of the certificate authority described by the certificate. When a certificate containing the extension is loaded as a trust anchor, the relying party SHOULD add the ID to set of IDs to send in the TLS `trust_anchors` extension in the ClientHello or CertificateRequest message.
+Its value is the trust anchor ID of the certificate authority described by the certificate. When a certificate containing the extension is loaded as a trust anchor, the relying party SHOULD add the ID to the set of IDs to send in the TLS `trust_anchors` extension in the ClientHello or CertificateRequest message.
 
 This extension allows configuring trust anchor IDs in relying parties whose trust anchor configuration is simply a list of X.509 certificates. It can, in combination with {{?RFC9925}}, be inserted into a locally-configured certificate even if the CA's name did not follow the convention in {{pkix-distinguished-name}}.
 
@@ -420,7 +420,7 @@ When sending certification paths that match trust anchor IDs, TLS implementation
 
 > All certificates provided by the sender MUST be signed by a signature algorithm advertised by the peer, if it is able to provide such a chain (see {{Section 4.3.3 of !RFC9846}}).
 
-Skipping this check encodes the knowledge that, when the relying party is known to trust the trust anchor, the signature algorithm used by the trust anchor key can already be assumed supported by any relying party that trusts the trust anchor. It is skipped, rather retained as a redundant check, to avoid a conflict with algorithm agility:
+Skipping this check encodes the knowledge that, when the relying party is known to trust the trust anchor, the signature algorithm used by the trust anchor key can already be assumed supported by any relying party that trusts the trust anchor. It is skipped, rather than retained as a redundant check, to avoid a conflict with algorithm agility:
 
 X.509 and TLS do not represent signature algorithms in the same way. Even when they match, a TLS implementation cannot tell that an unrecognized X.509 AlgorithmIdentifier in the path corresponds to an unrecognized TLS SignatureScheme in the peer's message. Rejecting unrecognized algorithms prevents applications from quickly transitioning PKIs to new algorithms. This is particularly of concern when algorithms are found weak.
 
@@ -440,7 +440,7 @@ In contrast, an authenticating party sends fallback certificates to support rely
 
 As discussed in {{introduction}}, finding ubiquitous trust anchors can be challenging as PKIs evolve. However, only legacy relying parties need to be considered in this ubiquity determination. Updated relying parties may continue to evolve without restricting fallback certificate selection.
 
-To account for the different ordering criteria, authenticating parties are RECOMMENDED to configure negotiated and fallback certificates separately. Due to the limited per-connection selection criteria for fallback certificates, authenticating parties MAY select fallback certificates configuration time by, for example, only configuring a single fallback certificate per key type.
+To account for the different ordering criteria, authenticating parties are RECOMMENDED to configure negotiated and fallback certificates separately. Due to the limited per-connection selection criteria for fallback certificates, authenticating parties MAY select fallback certificates at configuration time by, for example, only configuring a single fallback certificate per key type.
 
 ## Strict Certification Paths
 
@@ -482,7 +482,7 @@ A trust anchor ID is typically much smaller than the corresponding X.509 name. D
 PKIs where further size savings are needed can use trust anchor groups ({{trust-anchor-ids}}). Trust anchor groups require additional coordination within a PKI, but they can further reduce relying party message sizes by allowing one ID to signal multiple trust anchors. To be usable, a trust anchor group must:
 
 * be known to and sent by relying parties (see {{relying-party-configuration}}); and
-* configured with candidate paths in authenticating parties (see {{authenticating-party-configuration}}), ideally provided by the CA during issuance (see {{certificate-properties}}).
+* be configured with candidate paths in authenticating parties (see {{authenticating-party-configuration}}), ideally provided by the CA during issuance (see {{certificate-properties}}).
 
 This document does not prescribe how to define trust anchor groups, but gives some general guidance:
 
@@ -552,7 +552,7 @@ CertificateProperty CertificatePropertyList<0..2^16-1>;
 
 The entries in a CertificatePropertyList MUST be sorted numerically by `type` and MUST NOT contain values with a duplicate `type`. Inputs that do not satisfy these invariants are syntax errors and MUST be rejected by parsers.
 
-This document defines three properties:
+This document defines the following properties:
 
 * `trust_anchor_id`, defined in {{trust-anchor-id-property}}
 * `trust_anchor_groups`, defined in {{trust-anchor-groups-property}}
@@ -661,7 +661,7 @@ All paths include `trust_anchor_id` properties describing their corresponding is
 
 For connections without trust anchor negotiation, there might be no selection criteria that distinguish between these candidates. The ACME client thus heuristically configures a single fallback certificate:
 
-The ACME client honors the ACME server's choice of main resource in each order, so it discards 1B and 2B. Between 1A and 2B, the authenticating party believes CA2 is more ubiquitously trusted among its supported relying parties than CA1. It configures its ACME client to use CA2 as the source of the fallback path. Path 2A is thus chosen as fallback.
+The ACME client honors the ACME server's choice of main resource in each order, so it discards 1B and 2B. Between 1A and 2A, the authenticating party believes CA2 is more ubiquitously trusted among its supported relying parties than CA1. It configures its ACME client to use CA2 as the source of the fallback path. Path 2A is thus chosen as fallback.
 
 ## PEM Credential Lists
 
@@ -677,7 +677,7 @@ Depending on the application, the order of paths MAY be significant or MAY be ig
 
 * In deployments where the TLS server software combines multiple files and computes a final preference order, the input order will be ignored, so the ACME client might leave the order arbitrary.
 
-* In deployments where the TLS server expects a single combined, ordered certificate configuration, the component that produces the combined file would be expected to determine the preferernce order.
+* In deployments where the TLS server expects a single combined, ordered certificate configuration, the component that produces the combined file would be expected to determine the preference order.
 
 This format does not directly represent private keys. However, applications MAY combine this format with private keys in one of several ways:
 
