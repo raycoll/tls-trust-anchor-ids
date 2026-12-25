@@ -526,6 +526,8 @@ This can be mitigated in one of several ways:
 
 * When the relying party is a client, any remaining signaling errors can be corrected with the recovery mechanism described in {{recovery}}.
 
+The steps above assume the trust anchor was included in one unbroken run of versions. If it was removed and later added back, configure one pattern for each run instead, with `min` and `max` set to the first and last versions of that run. If a run includes the latest group version, its pattern is `base.{min-}`.
+
 # Certificate Properties {#certificate-properties}
 
 As described in {{authenticating-party-configuration}}, certification paths participating in this mechanism must be configured with a trust anchor ID. This section introduces a RECOMMENDED extensible CertificatePropertyList structure for representing this and other additional properties of a certification path. CertificatePropertyLists may be used as part of authenticating party configuration, and for CAs to communicate additional properties during certificate issuance.
